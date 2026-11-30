@@ -1,4 +1,4 @@
-﻿# dsh-static-kb
+# dsh-static-kb
 
 **DeepSeek Harness 的静态知识库插件**：自定义分区、导入资料、由模型转化为可检索的 Markdown，按对话绑定并「资料库优先」回答。
 
@@ -27,7 +27,7 @@
 
 - **资料库管理**：新建、改名、删除；文档数、可检索数、待转化数实时显示。
 - **多种导入方式**：
-  - 上传 PDF / HTML / Markdown / TXT / EPUB / Word（docx、doc）/ Excel（xlsx、xls）/ PPT（pptx、ppt）/ 图片（PDF ≤ 50 MB，其他 ≤ 32 MB）；
+  - 上传 PDF / HTML / Markdown / TXT / EPUB / Word（docx、doc）/ Excel（xlsx、xls）/ PPT（pptx、ppt）/ 图片（PDF ≤ 100 MB，其他 ≤ 32 MB）；
   - 拖拽到导入框，或选中资料库后直接拖到右侧文件区（松开即导入并自动转化）；
   - 粘贴网页正文或笔记；
   - 填网址抓取公网页面（http/https，单页 ≤ 8 MB，拒绝内网/回环地址）。
@@ -81,7 +81,7 @@ DSH 没有官方集中市场：任何符合 format 1 的索引 JSON 都可以作
 
 ```bash
 dsh plugin --profile desktop add dsh-static-kb
-# 或钉版本：dsh plugin --profile desktop add dsh-static-kb@0.12.0
+# 或钉版本：dsh plugin --profile desktop add dsh-static-kb@0.12.1
 ```
 
 包主页：<https://www.npmjs.com/package/dsh-static-kb>
@@ -236,7 +236,7 @@ npm run build:market   # 重新生成 market/index.json
 ### Features
 
 - Library management with live counts (documents / searchable / pending).
-- Import: PDF, HTML, Markdown, TXT, EPUB, Word, Excel, PPT, images (PDF ≤ 50 MB, others ≤ 32 MB); drag files onto the import dialog or directly onto the right-hand document pane of a selected library (drop imports and converts); paste text; fetch a public page by URL (http/https, ≤ 8 MB, private and loopback hosts rejected).
+- Import: PDF, HTML, Markdown, TXT, EPUB, Word, Excel, PPT, images (PDF ≤ 100 MB, others ≤ 32 MB); drag files onto the import dialog or directly onto the right-hand document pane of a selected library (drop imports and converts); paste text; fetch a public page by URL (http/https, ≤ 8 MB, private and loopback hosts rejected).
 - Model conversion into structured Markdown (sections preserved, one-line summary, 3–6 tags); long documents are converted in 16k-character chunks.
 - **Separate conversion model**: the gear in the panel header configures any OpenAI-compatible endpoint (base URL, text model, vision model, API key) so conversion can use a cheaper model. The key lives in DSH credentials, never in config files.
 - **Vision fallback and check (fully automatic)**: when no usable text can be extracted, the whole document is transcribed page by page with the vision model — no button to click; after conversion it samples pages to check, and a failing check re-transcribes with the findings as guidance and checks again (rounds configurable).

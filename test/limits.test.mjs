@@ -28,26 +28,26 @@ async function setup() {
   return { store, kb, dataDir };
 }
 
-test('PDF uploads accept more than 32 MB and stay under 50 MB', async () => {
+test('PDF uploads accept files well above the old 50 MB cap', async () => {
   const { store, kb, dataDir } = await setup();
   try {
-    const pdf = minimalPdf(33 * MB);
-    assert.ok(pdf.length > 32 * MB && pdf.length < 50 * MB);
+    const pdf = minimalPdf(55 * MB);
+    assert.ok(pdf.length > 50 * MB && pdf.length < 100 * MB);
     const { doc } = await store.addFile({ kbId: kb.id, name: 'big.pdf', mime: 'application/pdf', buffer: pdf });
     assert.equal(doc.kind, 'pdf');
-    assert.ok(doc.bytes > 32 * MB);
+    assert.ok(doc.bytes > 50 * MB);
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }
 });
 
-test('PDF uploads over 50 MB are rejected', async () => {
+test('PDF uploads over 100 MB are rejected', async () => {
   const { store, kb, dataDir } = await setup();
   try {
-    const pdf = minimalPdf(51 * MB);
+    const pdf = minimalPdf(101 * MB);
     await assert.rejects(
       () => store.addFile({ kbId: kb.id, name: 'huge.pdf', mime: 'application/pdf', buffer: pdf }),
-      (error) => /50 MB/.test(String(error.message)),
+      (error) => /100 MB/.test(String(error.message)),
     );
   } finally {
     await rm(dataDir, { recursive: true, force: true });
@@ -60,7 +60,7 @@ test('non-PDF uploads keep the 32 MB limit', async () => {
     const big = Buffer.alloc(33 * MB, 0x41);
     await assert.rejects(
       () => store.addFile({ kbId: kb.id, name: 'big.txt', mime: 'text/plain', buffer: big }),
-      (error) => /32 MB/.test(String(error.message)),
+      (error) => /32 MB/.test(error.message),
     );
   } finally {
     await rm(dataDir, { recursive: true, force: true });
