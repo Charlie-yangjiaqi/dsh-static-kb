@@ -34,6 +34,7 @@
 - **模型转化**：把原文整理为结构化 Markdown（保留章节、生成一句话摘要与 3–6 个标签）；长文按 16k 字符分块连续转化。
 - **可单独配置转化模型**：面板左上角齿轮打开「转化设置」，可填任意 OpenAI 兼容服务（服务地址 / 文本模型 / 视觉模型 / API Key），用更便宜的模型做转化；API Key 存在 DSH 凭据里，不写入配置文件。
 - **视觉兜底与复核（全自动）**：抽不出文字或文字质量差时，自动整篇改用视觉模型逐页转写，不需要再点任何按钮；转化后自动抽样复核，发现问题会带着复核意见自动重转并再复核（轮数可配）。
+- **文字层残缺检测（0.12.2）**：有些 PDF 的字体没带 ToUnicode 映射，能抽出十几万字符却几乎没有成句内容（实测 382 页手册只剩 13 个汉字）。这类文件按「散文密度」识别后直接转视觉全量提取，不再产出一篇看着成功、实际全是残片的 Markdown；产出侧同样会拦截退化结果，宁可报错也不写盘。
 - **全量转化**：资料库名称右边的小按钮会把整个资料库里「未转化 / 只转了一部分」的文档一次跑完（已转完的跳过），标题栏显示整体进度，可取消。
 - **手动操作可选**：默认隐藏「继续转化 / 全量转化 / 视觉提取 / 视觉重建 / 修复」按钮，全部交给自动化；需要人工介入时在「转化设置 → 自动化」里打开「显示手动操作按钮」。
 - **自动化开关**：设置里可分别开关「提取失败自动视觉提取」「复核问题自动修复」，并设定自动修复最多重转轮数。
@@ -157,7 +158,7 @@ bindings.json                 会话 → 资料库 绑定
 
 - 已在 DSH `0.2.2-rc.3`（Windows 桌面版，Web GUI）验证。
 - 插件由 Host 半边（`index.js` + `lib/`）和浏览器半边（`client.js`）组成，无构建步骤；运行时依赖为 `pdf-to-png-converter`、`pdfjs-dist`（整页渲染扫描件、读取页数）、`xlsx`（旧版 .xls）、`word-extractor`（旧版 .doc）；.xlsx / .pptx / .ppt 由插件自带的 OOXML 与 OLE2 解析器处理。
-- 测试：`npm test`（62 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、入口装配、客户端 bundle 契约）。
+- 测试：`npm test`（109 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、文字层退化检测、入口装配、客户端 bundle 契约）。
 
 ```bash
 npm test
@@ -293,7 +294,7 @@ Everything lives under `$DSH_HOME/knowledge-base/` as plain files (`library.json
 
 ### Development
 
-No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 68 tests.
+No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 109 tests.
 
 ### Development history
 
