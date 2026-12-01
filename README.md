@@ -158,7 +158,7 @@ bindings.json                 会话 → 资料库 绑定
 
 - 已在 DSH `0.2.2-rc.3`（Windows 桌面版，Web GUI）验证。
 - 插件由 Host 半边（`index.js` + `lib/`）和浏览器半边（`client.js`）组成，无构建步骤；运行时依赖为 `pdf-to-png-converter`、`pdfjs-dist`（整页渲染扫描件、读取页数）、`xlsx`（旧版 .xls）、`word-extractor`（旧版 .doc）；.xlsx / .pptx / .ppt 由插件自带的 OOXML 与 OLE2 解析器处理。
-- 测试：`npm test`（109 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、文字层退化检测、入口装配、客户端 bundle 契约）。
+- 测试：`npm test`（113 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、文字层退化检测、检索锚点、入口装配、客户端 bundle 契约）。
 
 ```bash
 npm test
@@ -294,7 +294,7 @@ Everything lives under `$DSH_HOME/knowledge-base/` as plain files (`library.json
 
 ### Development
 
-No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 109 tests.
+No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 113 tests.
 
 ### Development history
 
