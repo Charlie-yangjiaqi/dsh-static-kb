@@ -219,7 +219,7 @@ test('a broken text layer is refused instead of being converted into a fragment 
     const { doc: after } = await runtime.store.getDoc(kb.id, doc.id);
     assert.ok(!after.mdPath, '退化文字层绝不能产出转化文件');
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -242,7 +242,7 @@ test('a broken text layer is refused even when auto vision fallback is off', asy
     assert.equal(finished.error.code, 'text-layer-unusable');
     assert.match(finished.error.message, /自动视觉兜底/);
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });
 
@@ -272,6 +272,6 @@ test('a healthy PDF text layer still converts through the text path', async () =
     const { doc: after } = await runtime.store.getDoc(kb.id, doc.id);
     assert.ok(!after.mdPath);
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
+    await rm(dataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 50 });
   }
 });

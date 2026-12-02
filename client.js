@@ -19,6 +19,9 @@ window.__ModuleLoader__.load({
       'dock.ready': '{count} 篇可检索',
       'dock.bind': '绑定',
       'dock.unbind': '取消绑定',
+      'hero.pick': '绑定资料库',
+      'hero.unbound': '新会话尚未绑定资料库，可先选好再开始',
+      'hero.bound': '新会话已绑定资料库',
       'dock.manage': '管理资料库',
       'dock.change': '更换',
       'dock.open': '打开资料库',
@@ -205,6 +208,9 @@ window.__ModuleLoader__.load({
       'dock.ready': '{count} searchable',
       'dock.bind': 'Bind',
       'dock.unbind': 'Unbind',
+      'hero.pick': 'Bind library',
+      'hero.unbound': 'No library bound for this new session yet',
+      'hero.bound': 'This new session is bound to',
       'dock.manage': 'Manage library',
       'dock.change': 'Change',
       'dock.open': 'Open library',
@@ -758,6 +764,51 @@ window.__ModuleLoader__.load({
     function countReady(kbs, kbId) {
       const kb = (kbs || []).find((item) => item.id === kbId);
       return kb ? kb.readyCount : 0;
+    }
+
+    // 新建会话界面（还没发第一句话）也能先选资料库：绑定的是这个新会话本身，
+    // 所以第一句话就带着资料库上下文，不必先发一句再回头绑。
+    function HeroLibraryChip(props) {
+      const app = useAppState();
+      const sessionId =
+        (props && props.sessionId) ||
+        (props && props.session && (props.session.id || props.session.sessionId)) ||
+        null;
+
+      React.useEffect(() => {
+        if (sessionId === null) return undefined;
+        activeDocks.add(sessionId);
+        // 资料库主面板用「最后所在会话」推断绑定目标，新会话同样要登记。
+        if (state.sessionId !== sessionId) setState({ sessionId, binding: null, loadedAt: 0 });
+        void refreshOverview(true);
+        return () => {
+          activeDocks.delete(sessionId);
+        };
+      }, [sessionId]);
+
+      const bound = app.binding;
+      const label = bound ? bound.title : t('hero.pick');
+      const title = bound ? `${t('hero.bound')}：${bound.title}` : t('hero.unbound');
+
+      return h(
+        React.Fragment,
+        null,
+        h(StyleTag),
+        h(
+          'button',
+          {
+            type: 'button',
+            className: 'dshkb-hero-chip',
+            'data-bound': bound ? 'true' : undefined,
+            title,
+            'aria-label': title,
+            onClick: (event) => openPicker(event),
+          },
+          h('span', { className: 'dshkb-chip-icon' }, h(IconBook)),
+          h('span', { className: 'dshkb-hero-label' }, label),
+          bound ? h('span', { className: 'dshkb-chip-dot', 'aria-hidden': 'true' }) : null,
+        ),
+      );
     }
 
     // 侧边栏「全局面板」图标：点击由宿主切到 main 槽里 key=PANEL_ID 的面板。
@@ -2419,6 +2470,10 @@ window.__ModuleLoader__.load({
 .dshkb-chip-icon{display:inline-flex;width:15px;height:15px;flex:none}
 .dshkb-chip-label{overflow:hidden;text-overflow:ellipsis}
 .dshkb-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary);flex:none}
+.dshkb-hero-chip{display:inline-flex;align-items:center;gap:6px;height:28px;max-width:240px;padding:0 10px;border:.5px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;line-height:16px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.dshkb-hero-chip:hover{background:rgba(127,137,150,.12);color:var(--dsw-alias-label-primary)}
+.dshkb-hero-chip[data-bound="true"]{color:var(--dsw-alias-brand-primary);border-color:rgba(59,142,208,.45)}
+.dshkb-hero-label{overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .dshkb-picker-backdrop{position:fixed;inset:0;z-index:75;pointer-events:auto}
 .dshkb-picker{position:fixed;z-index:76;width:288px;max-height:min(60vh,420px);overflow:auto;padding:8px;border:.5px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-overlay);box-shadow:0 18px 48px rgba(8,15,25,.26);pointer-events:auto}
 .dshkb-picker-title{padding:4px 8px 6px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:16px}
@@ -2607,6 +2662,11 @@ window.__ModuleLoader__.load({
 
       ctx.slots.inject('conversation.session.header.actions', () =>
         ctx.slots.register({ name: 'conversation.session.header.actions', id: 'dshkb-header', order: 5 }, HeaderChip),
+      );
+
+      // 新建会话那一行（标题栏还没出现时）也能选资料库，选完第一句话就生效。
+      ctx.slots.inject('conversation.hero.options', () =>
+        ctx.slots.register({ name: 'conversation.hero.options', id: 'dshkb-hero', order: 10 }, HeroLibraryChip),
       );
 
       // 侧边栏导航行（全局面板）+ 主面板页面：与「上下文洞察」「邮件」同级。

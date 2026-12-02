@@ -67,6 +67,7 @@ test('client bundle registers the package factory and three slots', async () => 
     slots.map((slot) => `${slot.name}#${slot.id ?? slot.key}`),
     [
       'conversation.session.header.actions#dshkb-header',
+      'conversation.hero.options#dshkb-hero',
       'sidebar.panellist#dsh-kb',
       'main#dsh-kb',
       'shell.overlay#dshkb-picker',
