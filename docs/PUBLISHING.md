@@ -24,12 +24,12 @@
 ## 本仓库的索引
 
 - 生成：`npm run build:market`（读 `package.json` 与 `icon.svg`，钉住当前 `HEAD`；可传 40 位 SHA，或 `MARKET_SOURCE=npm` 用 npm 源）。
-- 当前状态：`dsh-static-kb@0.12.0` 已发布到 npm，索引指向 npm 源。
+- 当前状态：`dsh-static-kb@0.12.4` 已发布到 npm，索引指向 npm 源。
 - 文件：`market/index.json`（格式说明见 [market/README.md](../market/README.md)）。
 - 推荐地址：
   `https://raw.githubusercontent.com/Charlie-yangjiaqi/dsh-static-kb/main/market/index.json`
 - 备用：
-  `https://raw.githubusercontent.com/Charlie-yangjiaqi/dsh-static-kb/main/market/index.json`
+  `https://cdn.jsdelivr.net/gh/Charlie-yangjiaqi/dsh-static-kb@main/market/index.json`
 
 jsDelivr 的 `@main` 缓存可能滞后数小时（实测出现过只返回旧版本），所以索引源优先用 raw.githubusercontent；更新后可调用 purge 接口刷新 jsDelivr。
 
@@ -50,10 +50,15 @@ git push && git push --tags
 
 # 4. 发布 npm（可选，但推荐：npm 源最省事）
 npm login
-npm publish --access public
+npm stage publish --access public
+#    注意：现在 npm 已强制走「暂存」流程，直接 npm publish 会报 E_STAGE_REQUIRED。
+#    上传后包处于 validating（约 1～2 分钟），随后变 staged 才能在网页上批准：
+#      https://www.npmjs.com/staged  →  Approve（必须人工过 2FA，token 过不了）
+#    批准后用 npm view <包名> version 确认上线。
 
 # 5. 重建索引（npm 源）
 MARKET_SOURCE=npm npm run build:market
+npm run check:market
 #    或 Git 源（钉发布提交）：
 #    npm run build:market $(git rev-parse HEAD)
 
@@ -61,6 +66,9 @@ MARKET_SOURCE=npm npm run build:market
 git add market/index.json
 git commit -m "chore(market): pin v0.1.1"
 git push
+
+# 7. 刷新 CDN 缓存（可选，仅影响 jsDelivr 这条备用地址）
+#    https://purge.jsdelivr.net/gh/Charlie-yangjiaqi/dsh-static-kb@main/market/index.json
 ```
 
 发布前确认 `package.json`：`private` 已移除、`license`/`author`/`repository`/`homepage`/`engines.dsh` 齐全、`files` 覆盖运行所需文件。可用 `npm pack --dry-run` 检查打包内容。
