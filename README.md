@@ -42,6 +42,7 @@
 - **策略可调**：并行请求数（默认 3）与页面渲染精度（默认 1.5）都在「转化设置」里；并发越高越快，但更容易触发服务商限流。
 - **页数进度与继续转化**：视觉只读了前 N 页时，文档行会写明「视觉仅读取前 N / 共 M 页」，并给出两个按钮：**继续转化**（再跑一批）和**全量转化**（把剩余所有页面一次跑完）。文本转化被分块上限截断时同理。
 - **打开转化文件**：可检索文档可一键查看 LLM 实际检索读到的 Markdown（可复制），转化文件在磁盘上按「标题（原文件名）.md」命名，可直接在文件管理器里认出。
+- **原文单独留存（0.12.5）**：上传文件与粘贴文本的原文都保存在 `raw/` 下，转化不会覆盖它；「预览」默认显示原文，有转化结果时可切换「转化后」查看模型整理的 Markdown。
 - **全文检索**：本地词频 + 中文二元组评分，返回命中片段；`kb_search` / `kb_read` 供模型取证。
 - **会话级绑定**：每个对话标题栏都有资料库控件；绑定后系统提示词注入优先级规则。
 - **建会话时就能选库（0.12.4）**：新建会话那一行右侧也有资料库控件，还没发第一句话就能先选好——绑的是这个新会话本身，所以第一句话就带着资料库上下文，不必「先发一句再回头绑」。
@@ -145,7 +146,7 @@ plugin_manager install_bundle target=D:\dsh-kb
 ```
 library.json                  资料库与文档元数据
 bindings.json                 会话 → 资料库 绑定
-<kbId>/raw/<docId>.<ext>      你上传的原始文件
+<kbId>/raw/<docId>.<ext>      原始文件（上传文件与粘贴文本的原文）
 <kbId>/text/<docId>.txt       抽取出的纯文本
 <kbId>/docs/标题（原文件名）.md  模型转化后的 Markdown（正式检索内容；标题由模型总结得出）
 ```
@@ -159,7 +160,7 @@ bindings.json                 会话 → 资料库 绑定
 
 - 已在 DSH `0.2.2-rc.3`（Windows 桌面版，Web GUI）验证。
 - 插件由 Host 半边（`index.js` + `lib/`）和浏览器半边（`client.js`）组成，无构建步骤；运行时依赖为 `pdf-to-png-converter`、`pdfjs-dist`（整页渲染扫描件、读取页数）、`xlsx`（旧版 .xls）、`word-extractor`（旧版 .doc）；.xlsx / .pptx / .ppt 由插件自带的 OOXML 与 OLE2 解析器处理。
-- 测试：`npm test`（113 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、文字层退化检测、检索锚点、入口装配、客户端 bundle 契约）。
+- 测试：`npm test`（117 项：存储/检索、格式抽取、PDF/CID/图片、续读、ZIP、路由、工具 schema、URL 抓取、转化设置、OpenAI 客户端、文字层退化检测、检索锚点、原文留存与预览、入口装配、客户端 bundle 契约）。
 
 ```bash
 npm test
@@ -295,7 +296,7 @@ Everything lives under `$DSH_HOME/knowledge-base/` as plain files (`library.json
 
 ### Development
 
-No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 113 tests.
+No build step. Runtime dependencies: `pdf-to-png-converter` and `pdfjs-dist` for rendering PDF pages (scanned documents and page counts), `xlsx` for legacy .xls and `word-extractor` for legacy .doc; .xlsx, .pptx and .ppt are parsed by the bundled OOXML/OLE2 readers. `npm test` runs 117 tests.
 
 ### Development history
 

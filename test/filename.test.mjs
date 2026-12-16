@@ -51,8 +51,11 @@ test('saveConverted names the markdown file after the title and original file', 
     assert.equal(listed.title, '数字IGBT控制弧焊电源使用说明书');
     const files = await readdir(join(store.dataDir, kb.id, 'docs'));
     assert.deepEqual(files, ['数字IGBT控制弧焊电源使用说明书（YD-350_manual）.md']);
+    // 预览默认读原文：这份 PDF 没有文字层，转化后的「正文」只在 Markdown 里。
     const preview = await store.readPreview(kb.id, doc.id, { limit: 1000 });
-    assert.match(preview.text, /正文/);
+    assert.doesNotMatch(preview.text, /正文/);
+    const markdown = await store.readMarkdown(kb.id, doc.id);
+    assert.match(markdown.text, /正文/);
   });
 });
 
@@ -101,7 +104,8 @@ test('legacy hash-named markdown files are migrated on listing', async () => {
     assert.deepEqual(files, ['旧标题（migrate）.md']);
     const listed = (await store.listDocs(kb.id))[0];
     const preview = await store.readPreview(kb.id, doc.id, { limit: 500 });
-    assert.match(preview.text, /旧内容/);
+    assert.match(preview.text, /迁移用文本/);
+    assert.doesNotMatch(preview.text, /旧内容/);
     assert.equal(listed.id, doc.id);
   });
 });

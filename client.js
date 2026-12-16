@@ -181,6 +181,8 @@ window.__ModuleLoader__.load({
       'preview.reveal': '打开文件所在位置',
       'preview.source': '源码',
       'preview.rendered': '预览',
+      'preview.original': '原文',
+      'preview.converted': '转化后',
       'preview.note': '该格式没有内嵌预览，下面显示抽取出的文字。',
       'preview.loading': '载入中…',
       'preview.empty': '没有可显示的正文。可以在对话里让模型读取原文件并写回资料库。',
@@ -369,6 +371,8 @@ window.__ModuleLoader__.load({
       'preview.open': 'Open the original in a new tab',
       'preview.source': 'Source',
       'preview.rendered': 'Rendered',
+      'preview.original': 'Original',
+      'preview.converted': 'Converted',
       'preview.note': 'No inline preview for this format; extracted text is shown below.',
       'preview.loading': 'Loading…',
       'preview.empty': 'No displayable text. Ask the model in a conversation to read the original and write it back.',
@@ -1893,6 +1897,9 @@ window.__ModuleLoader__.load({
       const doc = preview.doc;
       const link = rawUrl(preview.kbId, doc.id);
       const converted = preview.mode === 'converted';
+      const hasConverted = doc.hasMarkdown === true;
+      const openSourceTab = () => openPreview({ ...doc, kbId: preview.kbId });
+      const openConvertedTab = () => openConverted({ ...doc, kbId: preview.kbId });
       const copyText = () => {
         try {
           void navigator.clipboard.writeText(preview.text ?? '');
@@ -1927,9 +1934,25 @@ window.__ModuleLoader__.load({
                 { className: 'dshkb-preview-meta' },
                 converted
                   ? `${t('preview.convertedMeta')} · ${doc.chars} 字符${doc.model ? ` · ${doc.model}` : ''}`
-                  : `${t(`tab.${kindOf(doc)}`)} · ${doc.chars} 字符 · ${timeLabel(doc.addedAt)}${doc.tags.length > 0 ? ` · ${doc.tags.join('、')}` : ''}`,
+                  : `${t(`tab.${kindOf(doc)}`)} · ${doc.sourceChars ?? doc.chars} 字符 · ${timeLabel(doc.addedAt)}${doc.tags.length > 0 ? ` · ${doc.tags.join('、')}` : ''}`,
               ),
             ),
+            hasConverted
+              ? h(
+                  'div',
+                  { className: 'dshkb-preview-tabs' },
+                  h(
+                    'button',
+                    { type: 'button', className: converted ? 'dshkb-tab' : 'dshkb-tab dshkb-tab-active', onClick: () => { if (converted) openSourceTab(); } },
+                    t('preview.original'),
+                  ),
+                  h(
+                    'button',
+                    { type: 'button', className: converted ? 'dshkb-tab dshkb-tab-active' : 'dshkb-tab', onClick: () => { if (!converted) openConvertedTab(); } },
+                    t('preview.converted'),
+                  ),
+                )
+              : null,
             doc.kind === 'html' && preview.html !== null && !converted
               ? h(
                   'div',
